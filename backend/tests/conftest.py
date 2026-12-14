@@ -3,15 +3,14 @@ import os
 os.environ.setdefault("DATABASE_URL", "sqlite+pysqlite:///:memory:")
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
 from app.models import Deck, User  # noqa: F401
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 
 @pytest.fixture()
@@ -41,7 +40,8 @@ def client():
 
 def register(client: TestClient, email: str) -> dict:
     response = client.post(
-        "/api/v1/auth/register", json={"email": email, "password": "strong-password-123"}
+        "/api/v1/auth/register",
+        json={"email": email, "password": "strong-password-123"},
     )
     assert response.status_code == 201, response.text
     return response.json()

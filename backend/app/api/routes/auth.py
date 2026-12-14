@@ -16,7 +16,9 @@ router = APIRouter(prefix="/auth", tags=["authentication"])
 def register(payload: UserCreate, db: DbSession) -> User:
     email = payload.email.lower()
     if db.scalar(select(User).where(User.email == email)):
-        raise HTTPException(status_code=409, detail="An account with this email already exists")
+        raise HTTPException(
+            status_code=409, detail="An account with this email already exists"
+        )
     user = User(email=email, hashed_password=hash_password(payload.password))
     db.add(user)
     db.commit()
@@ -25,7 +27,9 @@ def register(payload: UserCreate, db: DbSession) -> User:
 
 
 @router.post("/login", response_model=Token)
-def login(db: DbSession, form: Annotated[OAuth2PasswordRequestForm, Depends()]) -> Token:
+def login(
+    db: DbSession, form: Annotated[OAuth2PasswordRequestForm, Depends()]
+) -> Token:
     # OAuth2 form uses `username`; email is the account identifier.
     user = db.scalar(select(User).where(User.email == form.username.lower()))
     if user is None or not verify_password(form.password, user.hashed_password):

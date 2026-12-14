@@ -2,9 +2,8 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, inspect
-
 from app.core.config import settings
+from sqlalchemy import create_engine, inspect
 
 
 def test_initial_migration_upgrades_and_downgrades(tmp_path, monkeypatch):
@@ -15,7 +14,9 @@ def test_initial_migration_upgrades_and_downgrades(tmp_path, monkeypatch):
 
     command.upgrade(config, "head")
     engine = create_engine(database_url)
-    assert {"users", "decks", "alembic_version"}.issubset(set(inspect(engine).get_table_names()))
+    assert {"users", "decks", "alembic_version"}.issubset(
+        set(inspect(engine).get_table_names())
+    )
     engine.dispose()
 
     command.downgrade(config, "base")

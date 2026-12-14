@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from redis.exceptions import RedisError
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.routes import auth, decks
 from app.core.config import settings
@@ -29,7 +31,7 @@ def ready() -> JSONResponse:
         )
         client.ping()
         client.close()
-    except Exception:
+    except (SQLAlchemyError, RedisError):
         return JSONResponse(
             status_code=503,
             content={"status": "not_ready", "database_or_redis": "unavailable"},

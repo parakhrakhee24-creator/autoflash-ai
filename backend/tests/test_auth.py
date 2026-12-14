@@ -21,6 +21,7 @@ def test_duplicate_email_is_rejected(client):
 def test_invalid_password_cannot_login(client):
     register(client, "learner@example.com")
     response = client.post(
-        "/api/v1/auth/login", data={"username": "learner@example.com", "password": "wrong"}
+        "/api/v1/auth/login",
+        data={"username": "learner@example.com", "password": "wrong"},
     )
     assert response.status_code == 401
