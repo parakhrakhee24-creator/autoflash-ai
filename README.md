@@ -24,6 +24,16 @@ AutoFlash AI is being built as a modular monolith. This repository starts with a
 
    The API container waits for PostgreSQL and Redis health checks, applies Alembic migrations, then starts FastAPI at http://localhost:8000. API docs are at http://localhost:8000/docs.
 
+   In another terminal, start the frontend:
+
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+   The Vite development server proxies `/health` and `/api` requests to the local API, so the browser does not need cross-origin access. Set `VITE_API_BASE_URL` only when the frontend should call an API at a different origin; that API must allow the frontend's origin via CORS.
+
 ## Local development
 
 ```bash

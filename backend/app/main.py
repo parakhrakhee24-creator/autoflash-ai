@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from redis.exceptions import RedisError
 from sqlalchemy import text
@@ -12,12 +13,15 @@ app.include_router(auth.router, prefix=settings.api_v1_prefix)
 app.include_router(decks.router, prefix=settings.api_v1_prefix)
 
 
-@app.get("/health", tags=["health"])
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+@app.get("/health")
+async def health():
+    return {
+        "status": "ok",
+        "service": "autoflash-ai-api",
+    }
 
 
-@app.get("/ready", tags=["health"])
+@app.get("/ready", tags=["ready"])
 def ready() -> JSONResponse:
     try:
         from redis import Redis
@@ -37,3 +41,14 @@ def ready() -> JSONResponse:
             content={"status": "not_ready", "database_or_redis": "unavailable"},
         )
     return JSONResponse(content={"status": "ready", "database": "ok", "redis": "ok"})
+
+
+# Allow requests from the React dev server
+# configure CORS for the local Vite development origin.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
